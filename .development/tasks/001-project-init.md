@@ -48,7 +48,7 @@ tests/
   - Dev group: `pytest`, `pytest-cov`, `ruff`, `mypy`.
   - Ruff, mypy (`strict`, `plugins = ["pydantic.mypy"]`) and pytest settings the same as monitoring's, including the `integration` marker, which is deselected by default.
 - `Makefile`: monitoring's common targets (`help` as the default, `install`, `test`, `test-integration`, `lint`, `format`, `typecheck`, `check`, `clean`) plus `upgrade-core`.
-- CI: the same as monitoring's `.github/workflows/ci.yml` (macOS runner, setup-uv, `make install`, `make check`) on pushes and PRs to `develop` and `main`. Also `brew install ffmpeg` and `make test-integration`, so the integration tests from task 002 run in CI. [Guess] If Homebrew makes CI too slow, drop that step and keep integration tests local.
+- CI: the same as monitoring's `.github/workflows/ci.yml` (`ubuntu-latest`, setup-uv, `make install`, `make check`) on pushes and PRs to `develop` and `main`. Also `sudo apt-get install -y ffmpeg` and `make test-integration`, so the integration tests from task 002 run in CI. [Guess] If installing ffmpeg makes CI too slow, drop that step and keep integration tests local.
 
 ### Tests to write first
 
