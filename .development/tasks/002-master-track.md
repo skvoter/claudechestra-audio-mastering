@@ -1,8 +1,8 @@
-# 002 — `audio.master_track`: master a bounce to given loudness values
+# 002 — `audio_mastering.master_track`: master a bounce to given loudness values
 
 ## Context
 
-The first skill of the `audio` module, and the one Phase 2 is judged by. Phase 2 is done when a task written on the iPhone ("Master beat_042 for Bandcamp"), approved and pushed, produces a mastered WAV on the Mac, with the run logged in the vault.
+The first skill of the `audio_mastering` module, and the one Phase 2 is judged by. Phase 2 is done when a task written on the iPhone ("Master beat_042 for Bandcamp"), approved and pushed, produces a mastered WAV on the Mac, with the run logged in the vault.
 
 Specs (`../claudechestra-develop/specs/`):
 - `modules/audio-mastering.md`
@@ -10,7 +10,7 @@ Specs (`../claudechestra-develop/specs/`):
 - `safety.md`: path jail, commands without a shell, no overwrite and no delete
 - `core.md`
 
-Acceptance criteria are in the owner's `claudechestra-vault/docs/Roadmap/Audio mastering roadmap.md`, under "`audio.master_track`" and "Shared rules for every audio skill".
+Acceptance criteria are in the owner's `claudechestra-vault/docs/Roadmap/Audio mastering roadmap.md`, under "`audio_mastering.master_track`" and "Shared rules for every audio skill".
 
 Owner decisions on 2026-12-10:
 - `master_track` ships first.
@@ -40,7 +40,7 @@ Depends on task 001.
 
 **The plan shows the exact numbers.** `preview` cannot see settings, and approval must show what will run. So the target values are **inputs** with fixed defaults (`target_lufs = -14.0`, `true_peak_db = -1.0`), and the plan lists them. The manifest has no `target_lufs`/`true_peak_db` settings. [Guess] This differs from the spec's settings block; the defaults live in one place, the input model.
 
-**Platform names.** "for Bandcamp" is turned into a LUFS number **by the planner**, which reads `KB/audio/` with `kb_search`/`kb_read` (core task 035) and puts the number into `target_lufs`. The skill never looks anything up, so the approved plan shows the number it will use. The notes it reads arrive with task 003. Until then, the planner uses the defaults or a number given in the request.
+**Platform names.** "for Bandcamp" is turned into a LUFS number **by the planner**, which reads `KB/audio_mastering/` with `kb_search`/`kb_read` (core task 035) and puts the number into `target_lufs`. The skill never looks anything up, so the approved plan shows the number it will use. The notes it reads arrive with task 003. Until then, the planner uses the defaults or a number given in the request.
 
 **Which inputs are allowed.** Core's jail allows all of `~/Music`. The module narrows that with its own setting, `allowed_inputs = ["~/Music/Bounces"]`, and checks it in `run` before any command runs. It also refuses:
 - any path with a `.logicx` component;
@@ -55,7 +55,7 @@ The roadmap asks for "refused at planning". [Guess] This task refuses at the sta
 ```
 src/claudechestra_audio_mastering/
   __init__.py            # module = ModuleRef(package=..., settings_model=AudioSettings)
-  claudechestra.toml     # [module] id "audio", core ">=0.1,<0.2"; [requirements] system ["ffmpeg", "ffprobe"]
+  claudechestra.toml     # [module] id "audio_mastering", core ">=0.1,<0.2"; [requirements] system ["ffmpeg", "ffprobe"]
   settings.py            # AudioSettings: allowed_inputs: list[Path] = [~/Music/Bounces]
   loudness.py            # pure: build argv, parse loudnorm JSON / ebur128 summary / ffprobe JSON, pick output names
   skills/
@@ -69,16 +69,16 @@ tests/
   test_master_track_integration.py   # @pytest.mark.integration, skips without ffmpeg
 ```
 
-- Entry point: `[project.entry-points."claudechestra.modules"] audio = "claudechestra_audio_mastering:module"`.
+- Entry point: `[project.entry-points."claudechestra.modules"] audio_mastering = "claudechestra_audio_mastering:module"`.
 - `MasterTrackInputs`, with descriptions written for the planner:
   - `input: str`: an absolute path, or one starting with `~`, to an exported audio file in the bounces folder.
   - `target_lufs: float = -14.0`, between -30 and -5.
   - `true_peak_db: float = -1.0`, between -6 and 0.
   - `formats: list[Literal["wav24", "mp3_320"]] = ["wav24"]`, 1-2 items, no duplicates.
-- `MasterTrack` (`name = "audio.master_track"`, `risk = "write"`). Its description says:
+- `MasterTrack` (`name = "audio_mastering.master_track"`, `risk = "write"`). Its description says:
   - it writes new mastered files to the run's output folder;
   - it never changes the input and never touches Logic projects;
-  - a platform target should be looked up in `KB/audio/` and passed as `target_lufs`.
+  - a platform target should be looked up in `KB/audio_mastering/` and passed as `target_lufs`.
 - `preview` lists:
   - the output paths;
   - the command lines: pass 1 with the real values; pass 2 with `measured_*` shown as `<from pass 1>`; the verify pass.
@@ -113,7 +113,7 @@ tests/
   - The input file is only declared in `reads`, never in `writes`.
 - `test_module.py`:
   - The manifest parses with core's `parse_manifest`.
-  - `load_modules` on this entry point reports `audio` valid, with one skill `audio.master_track`.
+  - `load_modules` on this entry point reports `audio_mastering` valid, with one skill `audio_mastering.master_track`.
   - The settings default is `~/Music/Bounces`.
 - Integration, gated on `ffmpeg`:
   - Generate a 10 s stereo pink-noise WAV at 48 kHz, at about -24 LUFS, into a temp "bounces" folder (`-f lavfi anoisesrc=color=pink`).
@@ -131,8 +131,8 @@ tests/
   - nothing is overwritten;
   - Logic projects are refused;
   - every command is in the run log.
-- Installed into core's venv (by hand with `uv pip install -e`, or with core task 039's `module add path:…`), `claudechestra doctor` shows `audio` valid with `ffmpeg` ✓.
-- A live check on `claudechestra-vault-test` with `audio` enabled: a task "Master ~/Music/Bounces/test.wav to -14 LUFS" plans one `audio.master_track` step, and after approval writes `~/AgentOutput/<run_id>/test_master.wav`.
+- Installed into core's venv (by hand with `uv pip install -e`, or with core task 039's `module add path:…`), `claudechestra doctor` shows `audio_mastering` valid with `ffmpeg` ✓.
+- A live check on `claudechestra-vault-test` with `audio_mastering` enabled: a task "Master ~/Music/Bounces/test.wav to -14 LUFS" plans one `audio_mastering.master_track` step, and after approval writes `~/AgentOutput/<run_id>/test_master.wav`.
 - Specs are updated in a companion PR in `claudechestra-develop` (branch `audio-002-master-track`):
   - `modules/audio-mastering.md`: decisions 7 and 8; per-run output folder; inputs instead of target settings; `ffprobe`.
   - `decisions.md`: open questions 7 and 8 decided.
@@ -141,7 +141,7 @@ tests/
 ## Out of scope
 
 - `make_profile`, `master_by_reference`, `convert_audio`, `analyze_audio`.
-- Starter notes and platform targets in `KB/audio/` (task 003).
+- Starter notes and platform targets in `KB/audio_mastering/` (task 003).
 - EQ, compression, stereo width.
 - Batch mastering (one input per step; the planner can plan several steps).
 

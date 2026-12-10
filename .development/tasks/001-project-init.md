@@ -2,7 +2,7 @@
 
 ## Context
 
-`claudechestra-audio-mastering` is the `audio` module of Claudechestra and the first module outside core (Phase 2). Specs (`../claudechestra-develop/specs/`):
+`claudechestra-audio-mastering` is the `audio_mastering` module of Claudechestra and the first module outside core (Phase 2). Specs (`../claudechestra-develop/specs/`):
 - `modules/audio-mastering.md`
 - `module-contract.md`: repo layout, manifest, entry point, lifecycle
 - `roadmap.md`, Phase 2
@@ -10,8 +10,9 @@
 The owner's vault roadmap (`claudechestra-vault/docs/Roadmap/Audio mastering roadmap.md`) has the acceptance criteria.
 
 Owner decisions on 2026-12-10:
-- `audio.master_track` (mastering to given values) ships first. Profile and reference mastering come later.
+- `audio_mastering.master_track` (mastering to given values) ships first. Profile and reference mastering come later.
 - Bounces live in `~/Music/Bounces`.
+- The module id is `audio_mastering` (renamed from `audio`). Core ids match `^[a-z][a-z0-9_]*$`, so not `audio-mastering`. Skills are `audio_mastering.<skill>`, KB notes go in `KB/audio_mastering/`.
 
 The repo was created on 2026-12-10 with only `README.md`, `LICENSE` (MIT), `.gitignore` and `.development/`. Branches: `main` (releases) and `develop` (working base). Follow `../claudechestra-develop/CLAUDE.md` for everything: venv, Makefile interface, tests first, no mocks, the change pipeline.
 
