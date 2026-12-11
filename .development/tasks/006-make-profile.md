@@ -13,8 +13,8 @@ Core facts that shape it:
 ## Reasoning
 
 - **A profile is a markdown note**, not a JSON file: the owner sees and edits it, the planner can `kb_search` it, and it is versioned with the vault. Numbers go in frontmatter so code reads them; the body explains them for people.
-- **Contents** (the roadmap's list): `integrated_lufs`, `true_peak_db`, `loudness_range_lu`, `bands` (10 octave bands, dB relative to the overall level), plus `sources` (file names) and `created`. Stereo width and dynamics are left out until the owner decides (open question 1).
-- **Several references**: each field is the arithmetic mean over the files [Guess]. A single quiet intro shouldn't skew it much at 1-5 files.
+- **Contents** (the roadmap's list): `integrated_lufs`, `true_peak_db`, `loudness_range_lu`, `bands` (10 octave bands, dB relative to the overall level), plus `sources` (file names) and `created`. Stereo width and dynamics are left out (owner, 2026-12-11); a later optional field won't break old profiles.
+- **Several references**: each field is the arithmetic mean over the files. A single quiet intro shouldn't skew it much at 1-5 files.
 - **Which files**: references live in `~/Music/References` by default, a new module setting `reference_inputs`; the bounce folders are allowed too, so the owner can profile one of their own masters. Same rules as every skill (no `.logicx`, audio extensions, exists).
 - **Name**: `name` becomes the file name `profiles/<name>.md`. [Guess] Lowercase letters, digits, spaces, `-` and `_`, 1-40 characters, so it is a safe file name and easy to say in a task ("the dusty profile").
 
@@ -44,7 +44,11 @@ Core facts that shape it:
 
 - Mastering to a profile (007); downloading references (009); editing or deleting profiles (the owner edits the note).
 
+## Decisions
+
+- A profile holds the roadmap's fields only: loudness, true peak, loudness range and the 10 octave bands (owner, 2026-12-11).
+- References live in `~/Music/References` (the module's `reference_inputs` default); the owner adds it to core's `allowed_inputs` (owner, 2026-12-11).
+
 ## Open questions
 
-1. **What goes into a profile** (still on the owner's list): loudness and frequency balance only, as here, or also stereo width and dynamics (crest factor)? Recommended: start with the roadmap's fields; adding a field later doesn't break old profiles if it is optional.
-2. **Reference folder**: is `~/Music/References` right? It must also be in core's `allowed_inputs`.
+None.

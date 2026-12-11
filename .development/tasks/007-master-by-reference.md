@@ -10,7 +10,7 @@ Depends on 002 (loudness passes, naming, rules), 005 (band analysis), 006 (`Prof
 
 - **Chain**: EQ toward the profile's bands, then the same two-pass `loudnorm` as `master_track` to the profile's loudness, under the ceiling.
   1. Analyse the bounce's bands (005).
-  2. Gain per band = profile band − bounce band, clamped to ±6 dB [Guess] so a very different reference can't wreck the mix.
+  2. Gain per band = profile band − bounce band, clamped to ±6 dB so a very different reference can't wreck the mix.
   3. `equalizer=f=<centre>:width_type=o:width=1:g=<gain>` for each band with a gain of 0.25 dB or more, in one `-af` chain.
   4. Loudnorm pass 1 on the EQ'd signal (the same `-af` chain plus `loudnorm … print_format=json`), pass 2 renders, verify measures loudness, true peak and bands.
   Adjacent octave filters overlap, so one pass may miss the ±2 dB band target. The plan decides whether a second correction round (re-measure, adjust gains, render again) is needed; the integration test proves the result.
@@ -44,6 +44,10 @@ Depends on 002 (loudness passes, naming, rules), 005 (band analysis), 006 (`Prof
 
 - Compression, stereo width; `matchering` (the roadmap's fallback "if the profile approach isn't close enough", a later decision).
 
+## Decisions
+
+- EQ gains are clamped to ±6 dB per band, and each band must end within ±2 dB of the profile (owner, 2026-12-11). If the integration test shows octave EQ can't reach ±2 dB reliably, the plan says so and asks before loosening it.
+
 ## Open questions
 
-1. The ±6 dB clamp and the ±2 dB band target are [Guess]: confirm, or loosen the band target if the integration test shows octave EQ can't reach it reliably.
+None.

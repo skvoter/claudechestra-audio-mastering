@@ -4,7 +4,7 @@
 
 The module spec's `audio_mastering.convert_audio` (write): format, bit depth and sample-rate conversion with ffmpeg, marked "later". The owner chose on 2026-12-11 to plan it now. Typical asks: "16-bit 44.1 kHz WAV of beat_042_master for the CD", "a FLAC of the EP masters", "an MP3 of the mix to send".
 
-The files people convert are mostly masters, which live in earlier runs' folders, `~/AgentOutput/<run_id>/`. Core's read roots are the config's `allowed_inputs` (default `~/Music`, `~/Movies`, `~/Downloads`), so those folders aren't readable today (open question 1).
+The files people convert are mostly masters, which live in earlier runs' folders, `~/AgentOutput/<run_id>/`. Core's read roots are the config's `allowed_inputs` (default `~/Music`, `~/Movies`, `~/Downloads`), so those folders aren't readable today. The owner decided on 2026-12-11 to make them readable (see Decisions).
 
 Depends on 002 (rules, naming, fakes) and core 0.1.4.
 
@@ -14,7 +14,8 @@ Depends on 002 (rules, naming, fakes) and core 0.1.4.
 - **Reducing bit depth adds dither** (triangular, `aresample=osf=s16:dither_method=triangular`); the plan shows it. Sample-rate conversion uses `aresample=resampler=soxr` if the ffmpeg build has it, else the default (the plan names which; `ffmpeg -filters` isn't something `check` can run, so this is decided in `run` and logged) [Guess].
 - **Lossy to lossless is refused at planning** ("an MP3 can't become a better WAV"), unless `allow_lossy_source` is true, which the planner sets only when the task says so explicitly [Guess].
 - **Output names**: `<stem>.<ext>` in the run folder, `<stem>_2.<ext>` if taken; there's no `_master` suffix since this isn't mastering.
-- **Which inputs**: bounce folders, reference folders and, if open question 1 is accepted, a new setting `output_inputs = [~/AgentOutput]`.
+- **Which inputs**: bounce folders, reference folders and a new setting `output_inputs = [~/AgentOutput]`. The owner adds `~/AgentOutput` to core's `allowed_inputs`; writes still go only to the new run's folder.
+- **Core must accept the output root as a read root.** Its overlap rule (`vault_overlaps`) covers only the vault, but the plan checks the jail and `doctor` with the output root inside a read root (the run folder is then inside a read root too). If anything refuses or warns, that is a small core task first, not a workaround here.
 
 ## Implementation
 
@@ -33,13 +34,18 @@ Depends on 002 (rules, naming, fakes) and core 0.1.4.
 ## Acceptance criteria
 
 - Each listed conversion produces the format the plan names, checked with ffprobe; the plan shows dither and resampling; inputs are never changed; nothing is overwritten.
-- Live check: "Make a 16-bit 44.1 kHz WAV of <a master from an earlier run>" plans one step and produces it (if open question 1 is accepted).
+- Live check: "Make a 16-bit 44.1 kHz WAV of <a master from an earlier run>" plans one step and produces it.
+- `doctor` is clean with `~/AgentOutput` in `allowed_inputs`; a test with the real path jail reads an earlier run's file and writes into the new run's folder.
 - `make check` and `make test-integration` pass. Companion spec PR: `modules/audio-mastering.md`.
 
 ## Out of scope
 
 - Editing (trim, fades, channel changes), metadata and artwork tagging.
 
+## Decisions
+
+- Skills may read earlier outputs in `~/AgentOutput/`; writes go only to the new run's folder (owner, 2026-12-11).
+
 ## Open questions
 
-1. **Reading earlier outputs.** Allow skills to read `~/AgentOutput/` (the owner adds it to core's `allowed_inputs`, and this module's `output_inputs` setting defaults to it)? Writes still go only to the new run's folder. Recommended: yes; otherwise masters must be copied back into `~/Music` by hand before converting. Needs a check that core accepts the output root as a read root (core's overlap rule covers only the vault).
+None.

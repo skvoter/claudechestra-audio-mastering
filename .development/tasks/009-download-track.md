@@ -13,11 +13,12 @@ Also depends on 002 (rules, naming, fakes) and core 0.1.4.
 ## Reasoning
 
 - **Two commands**: first `yt-dlp --no-playlist --skip-download --print "%(title)s" --print "%(duration)s" --print "%(extractor_key)s" URL` to get the title and confirm it is one track; then the download with a fixed output path built from the cleaned title, `--no-playlist --no-overwrites -f bestaudio -x --audio-format wav -o <run dir>/<title>.%(ext)s`. A fixed path is what the command helper can declare as `writes`.
-- **WAV output** [Guess, open question 1]: `make_profile` and `analyze_audio` read any format, but WAV avoids a second decode question and makes the file obviously "a reference to measure". The source is lossy anyway; the plan says so.
+- **WAV output** (owner, 2026-12-11): `make_profile` and `analyze_audio` read any format, but WAV avoids a second decode question and makes the file obviously "a reference to measure". The source is lossy anyway; the plan says so.
 - **`yt-dlp -x` deletes its intermediate download**: a delete, even inside the new run folder. Use `-k` (keep) so nothing is deleted [Guess], at the cost of a second file in the run folder.
-- **Links**: only `youtube.com`, `www.youtube.com`, `m.youtube.com`, `music.youtube.com`, `youtu.be` and `soundcloud.com` (plus `www.`, `m.`), `https` only. Anything else, playlists (`list=` on YouTube, `/sets/` on SoundCloud) and channel or profile pages are refused at planning [Guess, open question 3].
+- **Links**: only `youtube.com`, `www.youtube.com`, `m.youtube.com`, `music.youtube.com`, `youtu.be` and `soundcloud.com` (plus `www.`, `m.`), `https` only. Anything else, playlists (`list=` on YouTube, `/sets/` on SoundCloud) and channel or profile pages are refused at planning (owner, 2026-12-11).
 - **The plan shows the link and the exact commands**; the title appears in the run log (the planner can't call yt-dlp).
-- **Where the file ends up**: the run folder only, like every skill (open question 2).
+- **Where the file ends up**: the run folder only, like every skill (owner, 2026-12-11). With 008's decision skills can read `~/AgentOutput/`, so `make_profile` can use a download directly when `reference_inputs` includes it (the plan of this task adds `~/AgentOutput` to that default).
+- **Legal note**: one sentence in the skill description and the README, "only download what you have the right to use" (owner, 2026-12-11).
 
 ## Implementation
 
@@ -35,7 +36,7 @@ Also depends on 002 (rules, naming, fakes) and core 0.1.4.
 
 - From the owner's skill note: YouTube and SoundCloud links work, everything else is refused at planning; output is a new file in the run folder, never an overwrite; the plan shows the link and the exact commands; without `yt-dlp` only this skill is disabled and `doctor` says so.
 - The plan shows the hosts the skill reaches (core 044), including the CDN domains.
-- Live check: "Download https://soundcloud.com/… as a reference" plans one step; after approval the WAV is in `~/AgentOutput/<run_id>/`; then "Make a profile 'x' from it" works (needs 008's open question 1, or the owner moves the file to `~/Music/References`).
+- Live check: "Download https://soundcloud.com/… as a reference" plans one step; after approval the WAV is in `~/AgentOutput/<run_id>/`; then "Make a profile 'x' from it" works (reads the download from `~/AgentOutput/`, decided with 008).
 - `make check` passes. Companion spec PR: `modules/audio-mastering.md`, `safety.md` cross-reference to the network rules.
 
 ## Out of scope
@@ -43,9 +44,13 @@ Also depends on 002 (rules, naming, fakes) and core 0.1.4.
 - Spotify (dropped), playlists and sets, other sites, metadata and artwork.
 - Core task 044 itself.
 
+## Decisions
+
+- Downloads are saved as WAV (owner, 2026-12-11).
+- Downloads stay in the run folder only; no writes to `~/Music/References/` (owner, 2026-12-11).
+- Playlists and SoundCloud sets are refused at planning (owner, 2026-12-11).
+- A one-sentence legal note in the description and README is enough (owner, 2026-12-11).
+
 ## Open questions
 
-1. **Format**: WAV (recommended) or the original stream (smaller, no re-encode)?
-2. **Where downloads end up**: only the run folder (recommended, no core change), or also `~/Music/References/`, which needs core to allow writing outside the run folder?
-3. **Playlists and SoundCloud sets**: refuse (recommended for now), or one step per track (needs the planner to list them first)?
-4. **Legal note**: downloading may break the site's terms for some tracks. Is a sentence in the skill's description and README enough ("only download what you have the right to use")?
+None.

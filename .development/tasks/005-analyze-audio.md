@@ -15,7 +15,7 @@ Depends on task 002 (`loudness.py`, `rules.py`, the fakes) and core 0.1.4.
 ## Reasoning
 
 - **What it reports** (ffmpeg only): integrated loudness, loudness range and true peak (`ebur128=peak=true`); sample rate, bit depth, channels, codec and duration (`ffprobe`); the level of each of 10 octave bands (31.5 Hz … 16 kHz) relative to the overall level, in dB.
-- **BPM and key need `librosa`** (numpy, scipy, numba: a heavy install on every user's Mac). [Guess] Leave them out of this task and decide separately (open question 1).
+- **BPM and key need `librosa`** (numpy, scipy, numba: a heavy install on every user's Mac). Skipped in this task; to be implemented later (see "Later").
 - **Band measurement.** An `asplit` into 10 `bandpass=f=<centre>:width_type=o:width=1` branches, each with `astats` reduced to the overall RMS level, in one ffmpeg run; band level = band RMS − overall RMS. The command helper keeps only the last 50 output lines, so the output must fit: `astats` with `measure_perchannel=none:measure_overall=RMS_level`, or one command per band if that doesn't fit. The plan decides and a test on captured ffmpeg output proves it.
 - **Inputs it may read**: the bounce folders and the reference folders (setting `reference_inputs`, added in 006, default `~/Music/References`). The rules from `rules.py` apply, checked at planning.
 - **Risk `read`**: it writes no file. The result is the message.
@@ -41,8 +41,20 @@ Depends on task 002 (`loudness.py`, `rules.py`, the fakes) and core 0.1.4.
 
 ## Out of scope
 
-- BPM and key (open question 1); spectrograms or images; comparing against a profile inside this skill (the planner can analyse and read the profile).
+- BPM and key (see "Later"); spectrograms or images; comparing against a profile inside this skill (the planner can analyse and read the profile).
+
+## Later: BPM and key
+
+To be implemented in a later task, not forgotten:
+- Add BPM and musical key to `analyze_audio`'s report, most likely with `librosa` as an optional extra (`claudechestra-audio-mastering[analysis]`), so the default install stays light.
+- Without the extra the report says "BPM/key: install the analysis extra"; with it, two more rows in the table.
+- Decide then: `librosa` versus a lighter option (e.g. `aubio` for BPM), and how accurate key detection must be to be useful.
+- The vault roadmap's "Later" list already has "`analyze_audio`: … BPM, key (`librosa`)".
+
+## Decisions
+
+- BPM and key are skipped for now and implemented later (owner, 2026-12-11).
 
 ## Open questions
 
-1. **BPM and key.** Add `librosa` (heavy install, best results) as an optional extra, or skip them? Recommended: skip for now; revisit when a skill needs them.
+None.
