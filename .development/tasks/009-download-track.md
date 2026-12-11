@@ -4,9 +4,9 @@
 
 The owner's idea 4 (vault `KB/notes/Skill idea - download a track by link.md`, `ideas for audio mastering skills.md`): download a track's audio from a YouTube or SoundCloud link, mainly to get reference tracks for `make_profile` (006). Decided on 2026-12-10 (vault Roadmap decisions 15 and 16, `specs/decisions.md`): part of `audio_mastering`; the module gets network access; core needs network rules for modules first; tool `yt-dlp`; Spotify dropped.
 
-**Blocked by a core task that is not written yet** (the next one after 043): network access for modules. It has to give:
-- a way for a module to declare the hosts a skill reaches (`youtube.com`, `youtu.be`, `soundcloud.com` and their CDNs), shown in the plan, and refusal of network use by skills that declare none (how far core can enforce this without a sandbox is that task's question; `safety.md` lists no network uploads in the MVP);
-- **per-skill system requirements**: today `[requirements].system` is per module, so requiring `yt-dlp` would disable the whole module, mastering included, on a Mac without it. The roadmap wants "if `yt-dlp` is missing, the skill loads disabled and `doctor` says so".
+**Blocked by core task 044** (`claudechestra-core/.development/tasks/044-skill-network-and-requirements.md`): network hosts and system requirements per skill. It gives:
+- `[[skills]] network = [...]`: the hosts a skill reaches (`youtube.com`, `youtu.be`, `soundcloud.com` and their CDN domains), shown in the plan and covered by its hash; the module must be in the owner's `network_modules` config list. Declared and approved, not yet enforced (no sandbox);
+- `[[skills]] requires = ["yt-dlp"]`: without `yt-dlp` only this skill is unavailable, the module and mastering keep working, and `doctor` says so.
 
 Also depends on 002 (rules, naming, fakes) and core 0.1.4.
 
@@ -23,7 +23,7 @@ Also depends on 002 (rules, naming, fakes) and core 0.1.4.
 
 - `links.py` (pure): parse and classify a link (YouTube video, SoundCloud track, refused with reason); normalise it (strip tracking parameters, but keep `v=` and `t=`).
 - `skills/download_track.py`: `DownloadTrack` (`risk = "write"`, `CheckedSkill`), inputs `url: str`. `check` refuses per `links.py`. `preview`: the output pattern `~/AgentOutput/<run_id>/<title>.wav` and both commands. `run`: the info command, the clean title (shared `naming.py`), the download, then `ffprobe` to confirm audio; the message gives the title, duration and path, and suggests `make_profile` for a reference.
-- Manifest: the skill with its declared hosts and its own requirement `yt-dlp`, in whatever form the core network task defines.
+- Manifest: the skill with `requires = ["yt-dlp"]` and its `network` hosts (core 044). README: add `audio_mastering` to `network_modules` to use it.
 
 ### Tests to write first
 
@@ -34,14 +34,14 @@ Also depends on 002 (rules, naming, fakes) and core 0.1.4.
 ## Acceptance criteria
 
 - From the owner's skill note: YouTube and SoundCloud links work, everything else is refused at planning; output is a new file in the run folder, never an overwrite; the plan shows the link and the exact commands; without `yt-dlp` only this skill is disabled and `doctor` says so.
-- The plan shows the hosts the skill reaches (per the core network task).
+- The plan shows the hosts the skill reaches (core 044); without `audio_mastering` in `network_modules` the skill isn't offered.
 - Live check: "Download https://soundcloud.com/… as a reference" plans one step; after approval the WAV is in `~/AgentOutput/<run_id>/`; then "Make a profile 'x' from it" works (needs 008's open question 1, or the owner moves the file to `~/Music/References`).
 - `make check` passes. Companion spec PR: `modules/audio-mastering.md`, `safety.md` cross-reference to the network rules.
 
 ## Out of scope
 
 - Spotify (dropped), playlists and sets, other sites, metadata and artwork.
-- The core network task itself (its own task in `claudechestra-core`).
+- Core task 044 itself.
 
 ## Open questions
 
