@@ -21,6 +21,9 @@ allow-direct-references = true  # core: git dependency on its main branch (lates
 [tool.hatch.build.targets.wheel]
 packages = ["src/claudechestra_audio_mastering"]
 
+[tool.hatch.build.targets.sdist]
+exclude = [".development"]
+
 [tool.ruff]
 target-version = "py312"
 line-length = 100
